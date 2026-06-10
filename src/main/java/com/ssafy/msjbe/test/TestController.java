@@ -16,7 +16,7 @@ public class TestController {
 
     @GetMapping("/api/test")
     public String test() {
-        return "서버 연결 성공!";
+        return "서버 연결 성공! 이거 지금 Vue까지 연결된거임!!";
     }
 
     @GetMapping("/api/test/db")
