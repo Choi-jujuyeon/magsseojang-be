@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace는 반드시 매퍼 인터페이스의 풀패키지명과 일치해야 한다. -->
+<mapper namespace="com.ssafy.msjbe.user.mapper.UserMapper">
+
+    <!-- map-underscore-to-camel-case=true 설정 덕분에 created_at -> createdAt 자동 매핑 -->
+    <select id="findByEmail" parameterType="string"
+            resultType="com.ssafy.msjbe.user.domain.User">
+        SELECT id, email, password, nickname, role, created_at
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <!-- useGeneratedKeys + keyProperty: INSERT 후 AUTO_INCREMENT된 id를 User 객체에 되돌려줌 -->
+    <insert id="insert" parameterType="com.ssafy.msjbe.user.domain.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (email, password, nickname, role)
+        VALUES (#{email}, #{password}, #{nickname}, #{role})
+    </insert>
+
+</mapper>

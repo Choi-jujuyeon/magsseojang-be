@@ -12,3 +12,11 @@ mybatis:
 
 server:
   port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html      # 접속 주소: http://localhost:8080/swagger-ui.html
+    operations-sorter: method   # GET/POST 등 메서드 순으로 정렬
+    tags-sorter: alpha          # 태그 알파벳순
+  api-docs:
+    path: /v3/api-docs          # OpenAPI JSON 원본 주소
