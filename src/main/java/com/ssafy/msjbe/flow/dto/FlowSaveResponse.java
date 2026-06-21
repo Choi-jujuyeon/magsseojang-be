@@ -1,4 +1,4 @@
 package com.ssafy.msjbe.flow.dto;
 
-public class FlowSaveResponse {
+public record FlowSaveResponse(Long flowId) {
 }
