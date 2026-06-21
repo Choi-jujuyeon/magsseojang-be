@@ -1,19 +1,18 @@
 package com.ssafy.msjbe.flow.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.msjbe.flow.dto.FlowAnalyzeRequest;
-import com.ssafy.msjbe.flow.dto.FlowAnalyzeResponse;
-import com.ssafy.msjbe.flow.dto.FlowQuestionRequest;
-import com.ssafy.msjbe.flow.dto.FlowQuestionResponse;
-import com.ssafy.msjbe.flow.dto.FlowStructureResponse;
-import com.ssafy.msjbe.flow.dto.QADto;
-import com.ssafy.msjbe.flow.dto.QuestionDraft;
-import com.ssafy.msjbe.flow.dto.QuestionDto;
-import com.ssafy.msjbe.flow.dto.RelationDto;
-import com.ssafy.msjbe.flow.dto.SegmentDto;
+import com.ssafy.msjbe.flow.domain.Flow;
+import com.ssafy.msjbe.flow.dto.*;
+import com.ssafy.msjbe.flow.mapper.FlowMapper;
+import com.ssafy.msjbe.user.domain.User;
+import com.ssafy.msjbe.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,22 +30,23 @@ public class FlowService {
     private static final String DIRECT_INPUT_OPTION = "직접 작성하고 싶다";
 
     private final ChatClient chatClient;
-    private final com.ssafy.msjbe.flow.mapper.FlowMapper flowMapper;
-    private final com.ssafy.msjbe.user.mapper.UserMapper userMapper;
+    private final FlowMapper flowMapper;
+    private final UserMapper userMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * 분석/질문이 끝난 최종 결과를 DB에 저장한다.
      */
-    @org.springframework.transaction.annotation.Transactional
-    public Long save(com.ssafy.msjbe.flow.dto.FlowSaveRequest request, String email) {
-        com.ssafy.msjbe.user.domain.User user = userMapper.findByEmail(email);
+    @Transactional
+    public Long save(FlowSaveRequest request, String email) {
+        User user = userMapper.findByEmail(email);
+
         if (user == null) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
         }
 
-        com.ssafy.msjbe.flow.domain.Flow flow = com.ssafy.msjbe.flow.domain.Flow.builder()
+        Flow flow = Flow.builder()
                 .userId(user.getId())
                 .dumpText(request.getDumpText())
                 .segmentsJson(toJson(request.getSegments()))
@@ -62,7 +62,7 @@ public class FlowService {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (JsonProcessingException e) {
             throw new IllegalStateException("JSON 변환 실패", e);
         }
     }
