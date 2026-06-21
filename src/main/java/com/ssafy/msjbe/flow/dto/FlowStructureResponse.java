@@ -1,0 +1,17 @@
+package com.ssafy.msjbe.flow.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class FlowStructureResponse {
+    private List<SegmentDto> segments;
+    private List<RelationDto> relations;
+}

@@ -3,6 +3,8 @@ package com.ssafy.msjbe.flow;
 
 import com.ssafy.msjbe.flow.dto.FlowAnalyzeRequest;
 import com.ssafy.msjbe.flow.dto.FlowAnalyzeResponse;
+import com.ssafy.msjbe.flow.dto.FlowQuestionRequest;
+import com.ssafy.msjbe.flow.dto.FlowQuestionResponse;
 import com.ssafy.msjbe.flow.service.FlowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,12 @@ public class FlowController {
     @PostMapping("/analyze")
     public ResponseEntity<FlowAnalyzeResponse> analyze(@RequestBody FlowAnalyzeRequest req){
         FlowAnalyzeResponse resp = flowService.analyze(req);
+        return ResponseEntity.ok(resp);
+    }
+
+    @PostMapping("/question")
+    public ResponseEntity<FlowQuestionResponse> question(@RequestBody FlowQuestionRequest req) {
+        FlowQuestionResponse resp = flowService.askQuestion(req);
         return ResponseEntity.ok(resp);
     }
 }
