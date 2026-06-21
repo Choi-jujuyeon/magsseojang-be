@@ -31,8 +31,41 @@ public class FlowService {
     private static final String DIRECT_INPUT_OPTION = "직접 작성하고 싶다";
 
     private final ChatClient chatClient;
+    private final com.ssafy.msjbe.flow.mapper.FlowMapper flowMapper;
+    private final com.ssafy.msjbe.user.mapper.UserMapper userMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * 분석/질문이 끝난 최종 결과를 DB에 저장한다.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public Long save(com.ssafy.msjbe.flow.dto.FlowSaveRequest request, String email) {
+        com.ssafy.msjbe.user.domain.User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        com.ssafy.msjbe.flow.domain.Flow flow = com.ssafy.msjbe.flow.domain.Flow.builder()
+                .userId(user.getId())
+                .dumpText(request.getDumpText())
+                .segmentsJson(toJson(request.getSegments()))
+                .relationsJson(toJson(request.getRelations()))
+                .qaJson(toJson(request.getQaHistory()))
+                .sessionComplete(request.isSessionComplete())
+                .build();
+
+        flowMapper.insert(flow);
+        return flow.getId();
+    }
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("JSON 변환 실패", e);
+        }
+    }
     /**
      * 최초 Dump 분석
      *
