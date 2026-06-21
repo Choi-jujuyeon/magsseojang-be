@@ -61,7 +61,7 @@ public class SecurityConfig {
             // 엔드포인트별 접근 규칙 (위에서부터 매칭)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()          // 회원가입/로그인은 누구나
-                .requestMatchers("/api/test", "/api/test/db", "/api/flows/**").permitAll()                // Swagger UI / OpenAPI 문서는 인증 없이 접근 허용 (안 열면 401로 막힘)
+                .requestMatchers("/api/test", "/api/test/db", "/api/flows/analyze", "/api/flows/question").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
                                  "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .anyRequest().authenticated()                     // 그 외 전부 인증 필요
