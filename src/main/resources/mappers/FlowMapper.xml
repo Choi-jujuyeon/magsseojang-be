@@ -3,5 +3,9 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.ssafy.msjbe.flow.mapper.FlowMapper">
-
+    <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flows (user_id, dump_text, segments_json, relations_json, qa_json, session_complete)
+        VALUES (#{userId}, #{dumpText}, #{segmentsJson}, #{relationsJson}, #{qaJson}, #{sessionComplete})
+    </insert>
 </mapper>
