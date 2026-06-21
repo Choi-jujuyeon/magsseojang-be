@@ -7,6 +7,7 @@
 <mapper namespace="com.ssafy.msjbe.user.mapper.UserMapper">
 
     <!-- map-underscore-to-camel-case=true 설정 덕분에 created_at -> createdAt 자동 매핑 -->
+    <!-- 로그인 경로 전용. 커뮤니티 컬럼을 select 하지 않아, 컬럼 추가 전에도 로그인은 그대로 동작한다. -->
     <select id="findByEmail" parameterType="string"
             resultType="com.ssafy.msjbe.user.domain.User">
         SELECT id, email, password, nickname, role, created_at
@@ -20,5 +21,38 @@
         INSERT INTO users (email, password, nickname, role)
         VALUES (#{email}, #{password}, #{nickname}, #{role})
     </insert>
+
+    <!-- ===== 커뮤니티(소셜 레이어)용 추가 쿼리 ===== -->
+    <!-- 커뮤니티 컬럼까지 모두 조회. map-underscore-to-camel-case 덕에 friend_code -> friendCode 자동 매핑 -->
+    <select id="findById" parameterType="long" resultType="com.ssafy.msjbe.user.domain.User">
+        SELECT id, email, password, nickname, role, created_at,
+               friend_code, theme_color, accent_color, status_message, last_active_at
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByFriendCode" parameterType="string"
+            resultType="com.ssafy.msjbe.user.domain.User">
+        SELECT id, email, password, nickname, role, created_at,
+               friend_code, theme_color, accent_color, status_message, last_active_at
+        FROM users
+        WHERE friend_code = #{friendCode}
+    </select>
+
+    <update id="updateFriendCode">
+        UPDATE users SET friend_code = #{friendCode} WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE users
+        SET status_message = #{statusMessage},
+            theme_color    = #{themeColor},
+            accent_color   = #{accentColor}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateLastActiveAt">
+        UPDATE users SET last_active_at = #{lastActiveAt} WHERE id = #{id}
+    </update>
 
 </mapper>

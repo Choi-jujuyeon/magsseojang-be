@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssafy.msjbe.talisman.mapper.TalismanMapper">
+
+    <!-- record(불변 객체)로 매핑하려면 생성자 resultMap 을 쓴다.
+         <arg> 들의 순서는 TalismanResponse 의 생성자 파라미터 순서와 일치해야 한다. -->
+    <resultMap id="talismanResponse" type="com.ssafy.msjbe.talisman.dto.TalismanResponse">
+        <constructor>
+            <idArg column="id"            javaType="java.lang.Long"/>
+            <arg   column="from_nickname" javaType="java.lang.String"/>
+            <arg   column="message"       javaType="java.lang.String"/>
+            <arg   column="theme_color"   javaType="java.lang.String"/>
+            <arg   column="created_at"    javaType="java.time.LocalDateTime"/>
+            <arg   column="is_read"       javaType="_boolean"/>
+        </constructor>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ssafy.msjbe.talisman.domain.Talisman"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO talismans (sender_id, receiver_id, record_id, message, theme_color, is_read)
+        VALUES (#{senderId}, #{receiverId}, #{recordId}, #{message}, #{themeColor}, 0)
+    </insert>
+
+    <select id="countBySenderAndRecord" resultType="int">
+        SELECT COUNT(*)
+        FROM talismans
+        WHERE sender_id = #{senderId} AND record_id = #{recordId}
+    </select>
+
+    <select id="findReceived" parameterType="long" resultMap="talismanResponse">
+        SELECT t.id          AS id,
+               su.nickname   AS from_nickname,
+               t.message     AS message,
+               t.theme_color AS theme_color,
+               t.created_at  AS created_at,
+               t.is_read     AS is_read
+        FROM talismans t
+        JOIN users su ON su.id = t.sender_id
+        WHERE t.receiver_id = #{meId}
+        ORDER BY t.created_at DESC
+    </select>
+
+    <select id="findUnread" parameterType="long" resultMap="talismanResponse">
+        SELECT t.id          AS id,
+               su.nickname   AS from_nickname,
+               t.message     AS message,
+               t.theme_color AS theme_color,
+               t.created_at  AS created_at,
+               t.is_read     AS is_read
+        FROM talismans t
+        JOIN users su ON su.id = t.sender_id
+        WHERE t.receiver_id = #{meId} AND t.is_read = 0
+        ORDER BY t.created_at DESC
+    </select>
+
+    <select id="countUnread" parameterType="long" resultType="long">
+        SELECT COUNT(*)
+        FROM talismans
+        WHERE receiver_id = #{meId} AND is_read = 0
+    </select>
+
+    <select id="findById" parameterType="long"
+            resultType="com.ssafy.msjbe.talisman.domain.Talisman">
+        SELECT id, sender_id, receiver_id, record_id, message, theme_color, is_read, created_at
+        FROM talismans
+        WHERE id = #{id}
+    </select>
+
+    <update id="markAsRead" parameterType="long">
+        UPDATE talismans SET is_read = 1 WHERE id = #{id}
+    </update>
+
+</mapper>
