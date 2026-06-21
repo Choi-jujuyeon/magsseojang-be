@@ -2,6 +2,7 @@ package com.ssafy.msjbe.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -16,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import com.ssafy.msjbe.security.jwt.JwtAuthenticationFilter;
 import com.ssafy.msjbe.security.jwt.JwtUtil;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -54,12 +56,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            // CORS 활성화: WebMvc 의 CorsConfig 설정을 보안 필터 단계에서도 적용한다.
+            // (없으면 프리플라이트 OPTIONS 가 인가 단계에서 막혀 브라우저 호출이 실패함)
+            .cors(Customizer.withDefaults())
             // JWT는 브라우저 세션/쿠키 기반 CSRF 공격 대상이 아니므로 비활성화
             .csrf(csrf -> csrf.disable())
             // 서버는 세션을 만들지 않는다. 인증 상태는 매 요청 토큰으로만 판단(STATELESS)
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // 엔드포인트별 접근 규칙 (위에서부터 매칭)
             .authorizeHttpRequests(auth -> auth
+                // 컨트롤러가 던진 4xx(409/404/403/400)는 내부적으로 /error 로 ERROR 디스패치된다.
+                // 이 디스패치도 보안 필터를 타기 때문에, 허용하지 않으면 모든 에러가 401로 덮인다.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/auth/**").permitAll()          // 회원가입/로그인은 누구나
                 .requestMatchers("/api/test", "/api/test/db", "/api/flows/analyze", "/api/flows/question").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html",

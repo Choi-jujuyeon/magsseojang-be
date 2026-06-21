@@ -26,4 +26,11 @@ public class User {
     private String nickname;
     private String role;      // 권한 문자열. Spring Security 관례상 "ROLE_" 접두사 사용
     private LocalDateTime createdAt;
+
+    // ↓↓↓ 커뮤니티(소셜 레이어) 확장 필드. users 테이블의 동명 컬럼과 매핑된다. ↓↓↓
+    private String friendCode;          // 고유 친구 코드(예: MSJ-AB12CD)
+    private String themeColor;          // 프로필 테마색(hex)
+    private String accentColor;         // 강조색(hex)
+    private String statusMessage;       // 한 줄 상태 메시지
+    private LocalDateTime lastActiveAt; // 마지막 활동 시각(폴링 판정용)
 }
