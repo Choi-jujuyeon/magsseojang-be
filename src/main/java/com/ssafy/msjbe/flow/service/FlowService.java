@@ -85,7 +85,7 @@ public class FlowService {
                 .relations(parseJsonList(flow.getRelationsJson(), new TypeReference<List<RelationDto>>() {}))
                 .qaHistory(parseJsonList(flow.getQaJson(), new TypeReference<List<QADto>>() {}))
                 .sessionComplete(flow.isSessionComplete())
-                .bookmarked(flow.isBookmarked())
+                .bookmarked(flow.getBookmarked())
                 .createdAt(flow.getCreatedAt())
                 .build();
     }
