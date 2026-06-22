@@ -33,4 +33,38 @@
         </set>
         WHERE id = #{id}
     </update>
+
+    <select id="findByCondition" resultType="com.ssafy.msjbe.flow.domain.Flow">
+        SELECT id, user_id, dump_text, title, summary,
+        segments_json, relations_json, qa_json,
+        session_complete, is_bookmarked, created_at
+        FROM flows
+        <where>
+            user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                OR dump_text LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="bookmarked != null">
+                AND is_bookmarked = #{bookmarked}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM flows
+        <where>
+            user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                OR dump_text LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="bookmarked != null">
+                AND is_bookmarked = #{bookmarked}
+            </if>
+        </where>
+    </select>
 </mapper>
