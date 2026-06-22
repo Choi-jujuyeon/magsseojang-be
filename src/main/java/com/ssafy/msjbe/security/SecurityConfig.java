@@ -69,7 +69,7 @@ public class SecurityConfig {
                 // 이 디스패치도 보안 필터를 타기 때문에, 허용하지 않으면 모든 에러가 401로 덮인다.
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/auth/**").permitAll()          // 회원가입/로그인은 누구나
-                .requestMatchers("/api/test", "/api/test/db", "/api/flows/**").permitAll()                // Swagger UI / OpenAPI 문서는 인증 없이 접근 허용 (안 열면 401로 막힘)
+                .requestMatchers("/api/test", "/api/test/db", "/api/flows/analyze", "/api/flows/question").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
                                  "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .anyRequest().authenticated()                     // 그 외 전부 인증 필요

@@ -74,3 +74,21 @@ CREATE TABLE IF NOT EXISTS talismans (
 --   ADD COLUMN last_active_at DATETIME     NULL,
 --   ADD UNIQUE KEY uk_users_friend_code (friend_code);
 -- =====================================================================
+
+
+CREATE TABLE IF NOT EXISTS flows (
+     id               BIGINT       NOT NULL AUTO_INCREMENT,
+     user_id          BIGINT       NOT NULL,
+     dump_text        TEXT         NOT NULL,
+     title            VARCHAR(100) NULL,
+    summary          TEXT         NULL,
+    segments_json    JSON         NOT NULL,
+    relations_json   JSON         NOT NULL,
+    qa_json          JSON         NOT NULL,
+    session_complete TINYINT(1)   NOT NULL DEFAULT 1,
+    is_bookmarked    TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_flows_user FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
