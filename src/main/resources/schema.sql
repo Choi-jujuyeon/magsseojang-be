@@ -61,6 +61,20 @@ CREATE TABLE IF NOT EXISTS talismans (
     CONSTRAINT fk_talisman_receiver FOREIGN KEY (receiver_id) REFERENCES users (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
+-- 리프레시 토큰. 로그인 시 발급해 저장하고, /auth/refresh 에서 회전(rotation)하며,
+-- /auth/logout 또는 재사용 감지 시 행을 삭제해 서버에서 강제 무효화한다.
+-- "DB에 행이 있다 = 아직 유효한 리프레시 토큰"이 진실의 원천이다.
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    id         BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id    BIGINT       NOT NULL,             -- 토큰 소유자
+    token      VARCHAR(512) NOT NULL,             -- 발급된 리프레시 JWT 원문
+    expires_at DATETIME     NOT NULL,             -- 만료 시각(정리/검증용)
+    created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_refresh_token (token),          -- 같은 토큰 중복 저장 방지
+    CONSTRAINT fk_refresh_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
 -- =====================================================================
 -- [기존 users 테이블 마이그레이션]  (이미 users 테이블이 있던 경우에만, 1회 수동 실행)
 -- 위 CREATE 문은 IF NOT EXISTS 라 기존 테이블엔 새 컬럼을 추가하지 못합니다.

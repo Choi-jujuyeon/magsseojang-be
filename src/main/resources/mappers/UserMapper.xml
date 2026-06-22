@@ -18,8 +18,8 @@
     <!-- useGeneratedKeys + keyProperty: INSERT 후 AUTO_INCREMENT된 id를 User 객체에 되돌려줌 -->
     <insert id="insert" parameterType="com.ssafy.msjbe.user.domain.User"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO users (email, password, nickname, role)
-        VALUES (#{email}, #{password}, #{nickname}, #{role})
+        INSERT INTO users (email, password, nickname, role, friend_code)
+        VALUES (#{email}, #{password}, #{nickname}, #{role}, #{friendCode})
     </insert>
 
     <!-- ===== 커뮤니티(소셜 레이어)용 추가 쿼리 ===== -->
