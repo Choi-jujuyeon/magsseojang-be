@@ -144,6 +144,54 @@ public class FlowService {
         }
     }
 
+    public FlowListResponse getList(
+            String email,
+            String keyword,
+            Boolean bookmarked,
+            int page,
+            int size
+    ) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        int offset = page * size;
+
+        FlowListCondition condition = FlowListCondition.builder()
+                .userId(user.getId())
+                .keyword(keyword)
+                .bookmarked(bookmarked)
+                .offset(offset)
+                .size(size)
+                .build();
+
+        List<Flow> flows = flowMapper.findByCondition(condition);
+        long totalElements = flowMapper.countByCondition(condition);
+
+        List<FlowListItemResponse> items = flows.stream()
+                .map(flow -> FlowListItemResponse.builder()
+                        .id(flow.getId())
+                        .title(flow.getTitle())
+                        .summary(flow.getSummary())
+                        .bookmarked(flow.getBookmarked())
+                        .createdAt(flow.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        boolean hasNext = (page + 1) < totalPages;
+
+        return FlowListResponse.builder()
+                .items(items)
+                .page(page)
+                .size(size)
+                .totalElements(totalElements)
+                .totalPages(totalPages)
+                .hasNext(hasNext)
+                .build();
+    }
+
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);

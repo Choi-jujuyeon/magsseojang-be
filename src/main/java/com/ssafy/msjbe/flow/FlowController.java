@@ -58,6 +58,24 @@ public class FlowController {
 
         return ResponseEntity.noContent().build();
     }
+    @GetMapping
+    public ResponseEntity<FlowListResponse> getList(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Boolean bookmarked,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Authentication authentication) {
+
+        FlowListResponse resp = flowService.getList(
+                authentication.getName(),
+                keyword,
+                bookmarked,
+                page,
+                size
+        );
+
+        return ResponseEntity.ok(resp);
+    }
 
 
 }
