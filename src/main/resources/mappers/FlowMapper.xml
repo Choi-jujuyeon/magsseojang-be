@@ -8,4 +8,16 @@
         INSERT INTO flows (user_id, dump_text, segments_json, relations_json, qa_json, session_complete)
         VALUES (#{userId}, #{dumpText}, #{segmentsJson}, #{relationsJson}, #{qaJson}, #{sessionComplete})
     </insert>
+
+    <select id="findById" resultType="com.ssafy.msjbe.flow.domain.Flow">
+        SELECT id, user_id, dump_text, title, summary,
+        segments_json, relations_json, qa_json,
+        session_complete, is_bookmarked, created_at
+        FROM flows
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM flows WHERE id = #{id}
+    </delete>
 </mapper>

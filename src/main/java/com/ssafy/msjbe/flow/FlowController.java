@@ -7,10 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/flows")
@@ -41,4 +38,15 @@ public class FlowController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new FlowSaveResponse(flowId));
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        flowService.delete(id, authentication.getName());
+
+        return ResponseEntity.noContent().build();
+    }
+
+
 }

@@ -6,4 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface FlowMapper {
     void insert(Flow flow);
+
+    Flow findById(Long id);
+    void deleteById(Long id);
 }

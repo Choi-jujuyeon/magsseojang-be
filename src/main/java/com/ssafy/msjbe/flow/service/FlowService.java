@@ -1,5 +1,6 @@
 package com.ssafy.msjbe.flow.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.msjbe.flow.domain.Flow;
@@ -57,6 +58,68 @@ public class FlowService {
 
         flowMapper.insert(flow);
         return flow.getId();
+    }
+
+    // 상세 조회 결과 반환
+    public FlowDetailResponse getDetail(Long flowId, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 조회할 수 있습니다.");
+        }
+
+        return FlowDetailResponse.builder()
+                .id(flow.getId())
+                .dumpText(flow.getDumpText())
+                .title(flow.getTitle())
+                .summary(flow.getSummary())
+                .segments(parseJsonList(flow.getSegmentsJson(), new TypeReference<List<SegmentDto>>() {}))
+                .relations(parseJsonList(flow.getRelationsJson(), new TypeReference<List<RelationDto>>() {}))
+                .qaHistory(parseJsonList(flow.getQaJson(), new TypeReference<List<QADto>>() {}))
+                .sessionComplete(flow.isSessionComplete())
+                .bookmarked(flow.isBookmarked())
+                .createdAt(flow.getCreatedAt())
+                .build();
+    }
+
+    @Transactional
+    public void delete(Long flowId, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 삭제할 수 있습니다.");
+        }
+
+        flowMapper.deleteById(flowId);
+    }
+
+
+    private <T> List<T> parseJsonList(String json, TypeReference<List<T>> typeRef) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+
+        try {
+            return objectMapper.readValue(json, typeRef);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("JSON 파싱 실패", e);
+        }
     }
 
     private String toJson(Object value) {
