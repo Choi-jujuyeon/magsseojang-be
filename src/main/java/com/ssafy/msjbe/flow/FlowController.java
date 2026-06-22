@@ -48,5 +48,16 @@ public class FlowController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> update(
+            @PathVariable Long id,
+            @RequestBody FlowUpdateRequest request,
+            Authentication authentication) {
+
+        flowService.update(id, request, authentication.getName());
+
+        return ResponseEntity.noContent().build();
+    }
+
 
 }

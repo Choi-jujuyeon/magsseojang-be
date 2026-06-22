@@ -9,4 +9,5 @@ public interface FlowMapper {
 
     Flow findById(Long id);
     void deleteById(Long id);
+    void update(Flow flow);
 }

@@ -109,7 +109,29 @@ public class FlowService {
         flowMapper.deleteById(flowId);
     }
 
+    public void update(Long flowId, FlowUpdateRequest request, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
 
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 수정할 수 있습니다.");
+        }
+
+        Flow updateTarget = Flow.builder()
+                .id(flowId)
+                .title(request.getTitle())
+                .bookmarked(request.getBookmarked() != null && request.getBookmarked())
+                .build();
+
+        flowMapper.update(updateTarget);
+    }
     private <T> List<T> parseJsonList(String json, TypeReference<List<T>> typeRef) {
         if (json == null || json.isBlank()) {
             return List.of();

@@ -20,4 +20,17 @@
     <delete id="deleteById">
         DELETE FROM flows WHERE id = #{id}
     </delete>
+
+    <update id="update" parameterType="com.ssafy.msjbe.flow.domain.Flow">
+        UPDATE flows
+        <set>
+            <if test="title != null">
+                title = #{title},
+            </if>
+            <if test="bookmarked != null">
+                is_bookmarked = #{bookmarked},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
 </mapper>

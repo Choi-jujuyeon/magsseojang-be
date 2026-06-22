@@ -21,7 +21,7 @@ public class Flow {
     private String relationsJson;
     private String qaJson;
     private boolean sessionComplete;
-    private boolean bookmarked;
+    private Boolean bookmarked;
     private LocalDateTime createdAt;
 
 }
