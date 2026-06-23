@@ -30,8 +30,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class FlowService {
-
     private static final int MAX_QUESTION_ROUNDS = 5;
+
     private static final List<String> EMOTION_CATEGORIES = List.of(
             "anger",
             "disgust",
@@ -89,6 +89,28 @@ public class FlowService {
         return normalized;
     }
 
+    private String normalizeShortText(String value, String fallback, int maxLength) {
+        String clean = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+
+        if (clean.isBlank()) {
+            clean = fallback == null ? "" : fallback.trim().replaceAll("\\s+", " ");
+        }
+
+        if (clean.length() > maxLength) {
+            return clean.substring(0, maxLength) + "...";
+        }
+
+        return clean;
+    }
+
+    private String makeFallbackTitle(String dumpText) {
+        return normalizeShortText(dumpText, "제목 없는 기록", 24);
+    }
+
+    private String makeFallbackSummary(String dumpText) {
+        return normalizeShortText(dumpText, "분석 결과를 확인했어요.", 80);
+    }
+
     private String getDominantType(List<SegmentDto> segments) {
         if (segments == null || segments.isEmpty()) {
             return null;
@@ -110,6 +132,9 @@ public class FlowService {
                 .map(Map.Entry::getKey)
                 .orElse(null);
     }
+
+
+
     // 상세 조회 결과 반환
     public FlowDetailResponse getDetail(Long flowId, String email) {
         User user = userMapper.findByEmail(email);
@@ -279,23 +304,46 @@ public class FlowService {
         List<RelationDto> relations = structure.getRelations() == null
                 ? List.of()
                 : structure.getRelations();
+
+        String title = normalizeShortText(
+                structure.getTitle(),
+                makeFallbackTitle(dumpText),
+                30
+        );
+
+        String summary = normalizeShortText(
+                structure.getSummary(),
+                makeFallbackSummary(dumpText),
+                120
+        );
+
+        String actionSuggestion = normalizeShortText(
+                structure.getActionSuggestion(),
+                "지금 가장 부담되는 부분 하나만 골라 작게 시작해보세요.",
+                160
+        );
+
         String emotionCategory = normalizeEmotionCategory(
                 structure.getEmotionCategory()
         );
+
         /*
          * segment가 없으면 질문을 만들 수 없으므로 종료한다.
          */
         if (segments.isEmpty()) {
             return FlowAnalyzeResponse.builder()
+                    .title(title)
+                    .summary(summary)
+                    .actionSuggestion(actionSuggestion)
+                    .emotionCategory(emotionCategory)
                     .segments(segments)
                     .relations(relations)
-                    .emotionCategory(emotionCategory)
                     .question(null)
                     .sessionComplete(true)
                     .build();
         }
 
-        // 두 번째 AI 호출: 질문 초안과 source ID 선정
+        // 두 번째 AI 호출: 질문 초안과 선택지 생성
         QuestionDraft draft = generateQuestionDraft(
                 dumpText,
                 segments,
@@ -328,9 +376,12 @@ public class FlowService {
         }
 
         return FlowAnalyzeResponse.builder()
+                .title(title)
+                .summary(summary)
+                .actionSuggestion(actionSuggestion)
+                .emotionCategory(emotionCategory)
                 .segments(segments)
                 .relations(relations)
-                .emotionCategory(emotionCategory)
                 .question(question)
                 .sessionComplete(sessionComplete)
                 .build();
@@ -510,6 +561,10 @@ public class FlowService {
                         
             [반환 형식]
             {
+              "title": "기록 제목",
+              "summary": "오늘의 사고 패턴 한 줄",
+              "actionSuggestion": "사용자가 바로 실행할 수 있는 작은 행동 제안",
+              "emotionCategory": "fear",
               "segments": [
                 {
                   "id": "n1",
@@ -522,10 +577,33 @@ public class FlowService {
                   "from": "n1",
                   "to": "n2"
                 }
-              ],
-              "emotionCategory": "fear"
+              ]
             }
-
+            ==================================================
+            0-A. 카드/리포트 메타데이터 생성 규칙
+            ==================================================
+            
+            title:
+            - 20자 이내로 작성하세요.
+            - 사용자의 핵심 상황을 짧게 요약하세요.
+            - 과장하거나 원문에 없는 사건을 만들지 마세요.
+            - 예: "시험 준비 부족과 걱정"
+            
+            summary:
+            - 오늘의 사고 패턴을 한 문장으로 설명하세요.
+            - "A라는 사실에서 B라는 걱정으로 이어졌어요." 형식을 권장합니다.
+            - 원문에 없는 감정, 사건, 인물을 만들지 마세요.
+            - 예: "시험이 다가오고 준비가 부족하다는 사실에서 불합격과 재준비 부담에 대한 걱정이 이어졌어요."
+            
+            actionSuggestion:
+            - 사용자가 바로 실행할 수 있는 작은 행동 1개를 제안하세요.
+            - 상담처럼 위로만 하지 말고, 구체적인 행동으로 작성하세요.
+            - 1문장 또는 2문장으로 작성하세요.
+            - 너무 큰 목표를 제안하지 마세요.
+            - 사용자를 평가하거나 훈계하지 마세요.
+            - 원문 상황과 직접 연결된 행동이어야 합니다.
+            - 예: "오늘은 전체 범위를 만회하려 하기보다, 시험 범위 중 가장 자주 나오는 한 단원만 25분 동안 확인해보세요."
+            
             ==================================================
             1. 허용되는 type
             ==================================================
@@ -640,7 +718,6 @@ public class FlowService {
             - 먼저 사과하기 싫다.
             - 같은 프로젝트를 계속하고 싶지 않다.
             - 다음에는 부모님을 더 자주 찾아가고 싶다.
-
                 ==================================================
                 1-A. 대표 감정 카테고리 emotionCategory
                 ==================================================
@@ -708,7 +785,6 @@ public class FlowService {
                 
                 worry segment가 있다고 해서 emotion type으로 바꾸지 마세요.
                 emotionCategory는 전체 대표 감정만 표시합니다.
-                
                 
             ==================================================
             2. segment 생성 규칙
@@ -1092,6 +1168,13 @@ public class FlowService {
               고립되지 않았는가?
             - relation의 from이 원인이고 to가 결과인가?
               (방향이 반대로 되지 않았는가?)
+            - title이 20자 이내이고 원문에 근거하는가?
+            - summary가 오늘의 사고 패턴을 한 문장으로 설명하는가?
+            - actionSuggestion이 바로 실행 가능한 작은 행동 제안인가?
+            - emotionCategory가 anger, disgust, fear, joy, sadness, surprise 중 하나인가?
+            - emotionCategory가 Dump 전체의 대표 감정을 반영하는가?
+            - worry segment가 있다고 해서 segment type을 emotion으로 잘못 바꾸지 않았는가?
+            - 미래 부정 가능성이 중심이면 emotionCategory를 fear로 분류했는가?
               
             [Dump 텍스트 시작]
             """ + dumpText + """
