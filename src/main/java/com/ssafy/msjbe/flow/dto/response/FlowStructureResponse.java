@@ -14,6 +14,8 @@ import java.util.List;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class FlowStructureResponse {
+
     private List<SegmentDto> segments;
     private List<RelationDto> relations;
+    private String emotionCategory;
 }
