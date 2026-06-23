@@ -1,5 +1,6 @@
 package com.ssafy.msjbe.flow.service;
-
+import java.util.Map;
+import java.util.stream.Collectors;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -68,7 +69,27 @@ public class FlowService {
         flowMapper.insert(flow);
         return flow.getId();
     }
+    private String getDominantType(List<SegmentDto> segments) {
+        if (segments == null || segments.isEmpty()) {
+            return null;
+        }
 
+        Map<String, Long> counts = segments.stream()
+                .filter(segment -> segment.getType() != null)
+                .collect(Collectors.groupingBy(
+                        SegmentDto::getType,
+                        Collectors.counting()
+                ));
+
+        if (counts.isEmpty()) {
+            return null;
+        }
+
+        return counts.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
     // 상세 조회 결과 반환
     public FlowDetailResponse getDetail(Long flowId, String email) {
         User user = userMapper.findByEmail(email);
@@ -179,13 +200,21 @@ public class FlowService {
         long totalElements = flowMapper.countByCondition(condition);
 
         List<FlowListItemResponse> items = flows.stream()
-                .map(flow -> FlowListItemResponse.builder()
-                        .id(flow.getId())
-                        .title(flow.getTitle())
-                        .summary(flow.getSummary())
-                        .bookmarked(flow.getBookmarked())
-                        .createdAt(flow.getCreatedAt())
-                        .build())
+                .map(flow -> {
+                    List<SegmentDto> segments = parseJsonList(
+                            flow.getSegmentsJson(),
+                            new TypeReference<List<SegmentDto>>() {}
+                    );
+
+                    return FlowListItemResponse.builder()
+                            .id(flow.getId())
+                            .title(flow.getTitle())
+                            .summary(flow.getSummary())
+                            .bookmarked(flow.getBookmarked())
+                            .createdAt(flow.getCreatedAt())
+                            .dominantType(getDominantType(segments))
+                            .build();
+                })
                 .collect(Collectors.toList());
 
         int totalPages = (int) Math.ceil((double) totalElements / size);

@@ -17,4 +17,5 @@ public class FlowListItemResponse {
     private String summary;
     private Boolean bookmarked;
     private LocalDateTime createdAt;
+    private String dominantType;
 }
