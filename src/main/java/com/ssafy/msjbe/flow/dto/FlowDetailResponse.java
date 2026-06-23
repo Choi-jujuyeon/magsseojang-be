@@ -22,6 +22,6 @@ public class FlowDetailResponse {
     private List<RelationDto> relations;
     private List<QADto> qaHistory;
     private boolean sessionComplete;
-    private boolean bookmarked;
+    private Boolean bookmarked;
     private LocalDateTime createdAt;
 }

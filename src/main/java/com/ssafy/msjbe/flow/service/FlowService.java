@@ -54,6 +54,7 @@ public class FlowService {
                 .relationsJson(toJson(request.getRelations()))
                 .qaJson(toJson(request.getQaHistory()))
                 .sessionComplete(request.isSessionComplete())
+                .bookmarked(false)
                 .build();
 
         flowMapper.insert(flow);

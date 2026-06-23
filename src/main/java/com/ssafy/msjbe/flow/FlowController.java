@@ -38,6 +38,15 @@ public class FlowController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new FlowSaveResponse(flowId));
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<FlowDetailResponse> getDetail(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        FlowDetailResponse resp = flowService.getDetail(id, authentication.getName());
+
+        return ResponseEntity.ok(resp);
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
