@@ -5,17 +5,19 @@
 <mapper namespace="com.ssafy.msjbe.flow.mapper.FlowMapper">
 
     <resultMap id="flowResultMap" type="com.ssafy.msjbe.flow.domain.Flow">
-        <id column="id" property="id"/>
-        <result column="user_id" property="userId"/>
-        <result column="dump_text" property="dumpText"/>
-        <result column="title" property="title"/>
-        <result column="summary" property="summary"/>
-        <result column="segments_json" property="segmentsJson"/>
-        <result column="relations_json" property="relationsJson"/>
-        <result column="qa_json" property="qaJson"/>
-        <result column="session_complete" property="sessionComplete"/>
-        <result column="is_bookmarked" property="bookmarked" javaType="java.lang.Boolean" jdbcType="TINYINT"/>
-        <result column="created_at" property="createdAt"/>
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="dumpText" column="dump_text"/>
+        <result property="title" column="title"/>
+        <result property="summary" column="summary"/>
+        <result property="emotionCategory" column="emotion_category"/>
+        <result property="actionSuggestion" column="action_suggestion"/>
+        <result property="segmentsJson" column="segments_json"/>
+        <result property="relationsJson" column="relations_json"/>
+        <result property="qaJson" column="qa_json"/>
+        <result property="sessionComplete" column="session_complete"/>
+        <result property="bookmarked" column="is_bookmarked"/>
+        <result property="createdAt" column="created_at"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
@@ -25,6 +27,8 @@
         dump_text,
         title,
         summary,
+        emotion_category,
+        action_suggestion,
         segments_json,
         relations_json,
         qa_json,
@@ -36,6 +40,8 @@
         #{dumpText},
         #{title},
         #{summary},
+        #{emotionCategory},
+        #{actionSuggestion},
         #{segmentsJson},
         #{relationsJson},
         #{qaJson},
@@ -46,6 +52,7 @@
 
     <select id="findById" resultMap="flowResultMap" >
         SELECT id, user_id, dump_text, title, summary,
+        emotion_category, action_suggestion,
         segments_json, relations_json, qa_json,
         session_complete, is_bookmarked, created_at
         FROM flows
@@ -71,6 +78,7 @@
 
     <select id="findByCondition" resultMap="flowResultMap">
         SELECT id, user_id, dump_text, title, summary,
+        emotion_category, action_suggestion,
         segments_json, relations_json, qa_json,
         session_complete, is_bookmarked, created_at
         FROM flows

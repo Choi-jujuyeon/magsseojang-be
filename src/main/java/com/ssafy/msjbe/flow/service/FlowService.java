@@ -65,6 +65,8 @@ public class FlowService {
                 .dumpText(request.getDumpText())
                 .title(request.getTitle())
                 .summary(request.getSummary())
+                .emotionCategory(request.getEmotionCategory())
+                .actionSuggestion(request.getActionSuggestion())
                 .segmentsJson(toJson(request.getSegments()))
                 .relationsJson(toJson(request.getRelations()))
                 .qaJson(toJson(request.getQaHistory()))
@@ -156,6 +158,8 @@ public class FlowService {
                 .dumpText(flow.getDumpText())
                 .title(flow.getTitle())
                 .summary(flow.getSummary())
+                .emotionCategory(flow.getEmotionCategory())
+                .actionSuggestion(flow.getActionSuggestion())
                 .segments(parseJsonList(flow.getSegmentsJson(), new TypeReference<List<SegmentDto>>() {}))
                 .relations(parseJsonList(flow.getRelationsJson(), new TypeReference<List<RelationDto>>() {}))
                 .qaHistory(parseJsonList(flow.getQaJson(), new TypeReference<List<QADto>>() {}))
@@ -255,6 +259,8 @@ public class FlowService {
                             .id(flow.getId())
                             .title(flow.getTitle())
                             .summary(flow.getSummary())
+                            .emotionCategory(flow.getEmotionCategory())
+                            .actionSuggestion(flow.getActionSuggestion())
                             .bookmarked(flow.getBookmarked())
                             .createdAt(flow.getCreatedAt())
                             .dominantType(getDominantType(segments))
@@ -579,6 +585,10 @@ public class FlowService {
                 }
               ]
             }
+            
+                위 반환 형식의 emotionCategory와 type 값은 설명용입니다.
+                실제 응답에서는 반드시 Dump 내용에 맞는 단일 값만 넣으세요.
+                예시 값을 그대로 복사하지 마세요.
             ==================================================
             0-A. 카드/리포트 메타데이터 생성 규칙
             ==================================================

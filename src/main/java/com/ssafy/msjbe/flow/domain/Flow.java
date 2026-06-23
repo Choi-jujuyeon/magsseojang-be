@@ -15,11 +15,16 @@ public class Flow {
     private Long id;
     private Long userId;
     private String dumpText;
+
     private String title;
     private String summary;
+    private String emotionCategory;
+    private String actionSuggestion;
+
     private String segmentsJson;
     private String relationsJson;
     private String qaJson;
+
     private boolean sessionComplete;
     private Boolean bookmarked;
     private LocalDateTime createdAt;
