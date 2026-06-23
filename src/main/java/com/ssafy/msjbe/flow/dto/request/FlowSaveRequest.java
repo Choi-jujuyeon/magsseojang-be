@@ -12,6 +12,8 @@ import java.util.List;
 @NoArgsConstructor
 public class FlowSaveRequest {
     private String dumpText;
+    private String title;
+    private String summary;
     private List<SegmentDto> segments;
     private List<RelationDto> relations;
     private List<QADto> qaHistory;

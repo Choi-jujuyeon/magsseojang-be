@@ -20,8 +20,28 @@
 
     <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO flows (user_id, dump_text, segments_json, relations_json, qa_json, session_complete, is_bookmarked)
-        VALUES (#{userId}, #{dumpText}, #{segmentsJson}, #{relationsJson}, #{qaJson}, #{sessionComplete}, #{bookmarked})
+        INSERT INTO flows (
+        user_id,
+        dump_text,
+        title,
+        summary,
+        segments_json,
+        relations_json,
+        qa_json,
+        session_complete,
+        is_bookmarked
+        )
+        VALUES (
+        #{userId},
+        #{dumpText},
+        #{title},
+        #{summary},
+        #{segmentsJson},
+        #{relationsJson},
+        #{qaJson},
+        #{sessionComplete},
+        #{bookmarked}
+        )
     </insert>
 
     <select id="findById" resultMap="flowResultMap" >

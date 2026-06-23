@@ -56,6 +56,8 @@ public class FlowService {
         Flow flow = Flow.builder()
                 .userId(user.getId())
                 .dumpText(request.getDumpText())
+                .title(request.getTitle())
+                .summary(request.getSummary())
                 .segmentsJson(toJson(request.getSegments()))
                 .relationsJson(toJson(request.getRelations()))
                 .qaJson(toJson(request.getQaHistory()))
