@@ -1,7 +1,11 @@
 package com.ssafy.msjbe.flow;
 
 
-import com.ssafy.msjbe.flow.dto.*;
+import com.ssafy.msjbe.flow.dto.request.FlowAnalyzeRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowQuestionRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowSaveRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowUpdateRequest;
+import com.ssafy.msjbe.flow.dto.response.*;
 import com.ssafy.msjbe.flow.service.FlowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

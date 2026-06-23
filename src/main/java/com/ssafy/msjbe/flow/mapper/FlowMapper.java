@@ -1,7 +1,7 @@
 package com.ssafy.msjbe.flow.mapper;
 
 import com.ssafy.msjbe.flow.domain.Flow;
-import com.ssafy.msjbe.flow.dto.FlowListCondition;
+import com.ssafy.msjbe.flow.dto.condition.FlowListCondition;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;

@@ -1,6 +1,9 @@
-package com.ssafy.msjbe.flow.dto;
+package com.ssafy.msjbe.flow.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.ssafy.msjbe.flow.dto.common.QuestionDto;
+import com.ssafy.msjbe.flow.dto.common.RelationDto;
+import com.ssafy.msjbe.flow.dto.common.SegmentDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

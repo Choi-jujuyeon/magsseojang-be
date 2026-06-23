@@ -1,5 +1,8 @@
-package com.ssafy.msjbe.flow.dto;
+package com.ssafy.msjbe.flow.dto.response;
 
+import com.ssafy.msjbe.flow.dto.common.QADto;
+import com.ssafy.msjbe.flow.dto.common.RelationDto;
+import com.ssafy.msjbe.flow.dto.common.SegmentDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

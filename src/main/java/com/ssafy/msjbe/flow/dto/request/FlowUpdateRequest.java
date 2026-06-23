@@ -1,4 +1,4 @@
-package com.ssafy.msjbe.flow.dto;
+package com.ssafy.msjbe.flow.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,8 +7,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SegmentDto {
-    private String id;
-    private String content;
-    private String type;
+public class FlowUpdateRequest {
+    private String title;
+    private Boolean bookmarked;
 }

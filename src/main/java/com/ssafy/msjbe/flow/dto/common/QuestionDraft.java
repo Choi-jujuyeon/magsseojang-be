@@ -1,4 +1,4 @@
-package com.ssafy.msjbe.flow.dto;
+package com.ssafy.msjbe.flow.dto.common;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -11,7 +11,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class FlowStructureResponse {
-    private List<SegmentDto> segments;
-    private List<RelationDto> relations;
+public class QuestionDraft {
+    private String text;
+    private List<String> optionSourceIds;
+    private boolean sessionComplete;
 }

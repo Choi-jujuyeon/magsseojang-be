@@ -1,4 +1,4 @@
-package com.ssafy.msjbe.flow.dto;
+package com.ssafy.msjbe.flow.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
