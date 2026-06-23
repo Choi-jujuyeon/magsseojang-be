@@ -12,7 +12,12 @@ import java.util.List;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class QuestionDraft {
+
     private String text;
+
     private List<String> optionSourceIds;
+
+    private List<String> answerOptions;
+
     private boolean sessionComplete;
 }
