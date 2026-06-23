@@ -134,7 +134,7 @@ public class FlowService {
         Flow updateTarget = Flow.builder()
                 .id(flowId)
                 .title(request.getTitle())
-                .bookmarked(request.getBookmarked() != null && request.getBookmarked())
+                .bookmarked(request.getBookmarked())
                 .build();
 
         flowMapper.update(updateTarget);
