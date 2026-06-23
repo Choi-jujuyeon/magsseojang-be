@@ -1,9 +1,16 @@
 package com.ssafy.msjbe.flow.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.msjbe.flow.domain.Flow;
-import com.ssafy.msjbe.flow.dto.*;
+import com.ssafy.msjbe.flow.dto.common.*;
+import com.ssafy.msjbe.flow.dto.condition.FlowListCondition;
+import com.ssafy.msjbe.flow.dto.request.FlowAnalyzeRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowQuestionRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowSaveRequest;
+import com.ssafy.msjbe.flow.dto.request.FlowUpdateRequest;
+import com.ssafy.msjbe.flow.dto.response.*;
 import com.ssafy.msjbe.flow.mapper.FlowMapper;
 import com.ssafy.msjbe.user.domain.User;
 import com.ssafy.msjbe.user.mapper.UserMapper;
@@ -53,10 +60,143 @@ public class FlowService {
                 .relationsJson(toJson(request.getRelations()))
                 .qaJson(toJson(request.getQaHistory()))
                 .sessionComplete(request.isSessionComplete())
+                .bookmarked(false)
                 .build();
 
         flowMapper.insert(flow);
         return flow.getId();
+    }
+
+    // 상세 조회 결과 반환
+    public FlowDetailResponse getDetail(Long flowId, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 조회할 수 있습니다.");
+        }
+
+        return FlowDetailResponse.builder()
+                .id(flow.getId())
+                .dumpText(flow.getDumpText())
+                .title(flow.getTitle())
+                .summary(flow.getSummary())
+                .segments(parseJsonList(flow.getSegmentsJson(), new TypeReference<List<SegmentDto>>() {}))
+                .relations(parseJsonList(flow.getRelationsJson(), new TypeReference<List<RelationDto>>() {}))
+                .qaHistory(parseJsonList(flow.getQaJson(), new TypeReference<List<QADto>>() {}))
+                .sessionComplete(flow.isSessionComplete())
+                .bookmarked(flow.getBookmarked())
+                .createdAt(flow.getCreatedAt())
+                .build();
+    }
+
+    @Transactional
+    public void delete(Long flowId, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 삭제할 수 있습니다.");
+        }
+
+        flowMapper.deleteById(flowId);
+    }
+
+    public void update(Long flowId, FlowUpdateRequest request, String email) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        Flow flow = flowMapper.findById(flowId);
+        if (flow == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기록을 찾을 수 없습니다.");
+        }
+
+        if (!flow.getUserId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인의 기록만 수정할 수 있습니다.");
+        }
+
+        Flow updateTarget = Flow.builder()
+                .id(flowId)
+                .title(request.getTitle())
+                .bookmarked(request.getBookmarked() != null && request.getBookmarked())
+                .build();
+
+        flowMapper.update(updateTarget);
+    }
+    private <T> List<T> parseJsonList(String json, TypeReference<List<T>> typeRef) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+
+        try {
+            return objectMapper.readValue(json, typeRef);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("JSON 파싱 실패", e);
+        }
+    }
+
+    public FlowListResponse getList(
+            String email,
+            String keyword,
+            Boolean bookmarked,
+            int page,
+            int size
+    ) {
+        User user = userMapper.findByEmail(email);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
+        }
+
+        int offset = page * size;
+
+        FlowListCondition condition = FlowListCondition.builder()
+                .userId(user.getId())
+                .keyword(keyword)
+                .bookmarked(bookmarked)
+                .offset(offset)
+                .size(size)
+                .build();
+
+        List<Flow> flows = flowMapper.findByCondition(condition);
+        long totalElements = flowMapper.countByCondition(condition);
+
+        List<FlowListItemResponse> items = flows.stream()
+                .map(flow -> FlowListItemResponse.builder()
+                        .id(flow.getId())
+                        .title(flow.getTitle())
+                        .summary(flow.getSummary())
+                        .bookmarked(flow.getBookmarked())
+                        .createdAt(flow.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        boolean hasNext = (page + 1) < totalPages;
+
+        return FlowListResponse.builder()
+                .items(items)
+                .page(page)
+                .size(size)
+                .totalElements(totalElements)
+                .totalPages(totalPages)
+                .hasNext(hasNext)
+                .build();
     }
 
     private String toJson(Object value) {

@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Builder
 @NoArgsConstructor
@@ -19,5 +21,7 @@ public class Flow {
     private String relationsJson;
     private String qaJson;
     private boolean sessionComplete;
-    private boolean bookmarked;
+    private Boolean bookmarked;
+    private LocalDateTime createdAt;
+
 }

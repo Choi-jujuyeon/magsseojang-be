@@ -34,4 +34,6 @@ build/
 
 
 application-local.yml
-tmp_payloads/
+tmp_payloads/analyze.json
+save.json
+save.json

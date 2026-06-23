@@ -3,9 +3,85 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.ssafy.msjbe.flow.mapper.FlowMapper">
+
+    <resultMap id="flowResultMap" type="com.ssafy.msjbe.flow.domain.Flow">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="dump_text" property="dumpText"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="segments_json" property="segmentsJson"/>
+        <result column="relations_json" property="relationsJson"/>
+        <result column="qa_json" property="qaJson"/>
+        <result column="session_complete" property="sessionComplete"/>
+        <result column="is_bookmarked" property="bookmarked" javaType="java.lang.Boolean" jdbcType="TINYINT"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
     <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO flows (user_id, dump_text, segments_json, relations_json, qa_json, session_complete)
-        VALUES (#{userId}, #{dumpText}, #{segmentsJson}, #{relationsJson}, #{qaJson}, #{sessionComplete})
+        INSERT INTO flows (user_id, dump_text, segments_json, relations_json, qa_json, session_complete, is_bookmarked)
+        VALUES (#{userId}, #{dumpText}, #{segmentsJson}, #{relationsJson}, #{qaJson}, #{sessionComplete}, #{bookmarked})
     </insert>
+
+    <select id="findById" resultMap="flowResultMap" >
+        SELECT id, user_id, dump_text, title, summary,
+        segments_json, relations_json, qa_json,
+        session_complete, is_bookmarked, created_at
+        FROM flows
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM flows WHERE id = #{id}
+    </delete>
+
+    <update id="update" parameterType="com.ssafy.msjbe.flow.domain.Flow">
+        UPDATE flows
+        <set>
+            <if test="title != null">
+                title = #{title},
+            </if>
+            <if test="bookmarked != null">
+                is_bookmarked = #{bookmarked},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="findByCondition" resultMap="flowResultMap">
+        SELECT id, user_id, dump_text, title, summary,
+        segments_json, relations_json, qa_json,
+        session_complete, is_bookmarked, created_at
+        FROM flows
+        <where>
+            user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                OR dump_text LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="bookmarked != null">
+                AND is_bookmarked = #{bookmarked}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM flows
+        <where>
+            user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                OR dump_text LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="bookmarked != null">
+                AND is_bookmarked = #{bookmarked}
+            </if>
+        </where>
+    </select>
+
+
 </mapper>
