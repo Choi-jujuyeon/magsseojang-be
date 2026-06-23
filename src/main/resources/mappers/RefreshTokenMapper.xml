@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace는 반드시 매퍼 인터페이스의 풀패키지명과 일치해야 한다. -->
+<mapper namespace="com.ssafy.msjbe.auth.mapper.RefreshTokenMapper">
+
+    <!-- useGeneratedKeys + keyProperty: INSERT 후 AUTO_INCREMENT된 id를 객체에 되돌려줌 -->
+    <insert id="insert" parameterType="com.ssafy.msjbe.auth.domain.RefreshToken"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refresh_tokens (user_id, token, expires_at)
+        VALUES (#{userId}, #{token}, #{expiresAt})
+    </insert>
+
+    <!-- map-underscore-to-camel-case=true 덕에 user_id -> userId, expires_at -> expiresAt 자동 매핑 -->
+    <select id="findByToken" parameterType="string"
+            resultType="com.ssafy.msjbe.auth.domain.RefreshToken">
+        SELECT id, user_id, token, expires_at, created_at
+        FROM refresh_tokens
+        WHERE token = #{token}
+    </select>
+
+    <delete id="deleteByToken" parameterType="string">
+        DELETE FROM refresh_tokens WHERE token = #{token}
+    </delete>
+
+    <delete id="deleteByUserId" parameterType="long">
+        DELETE FROM refresh_tokens WHERE user_id = #{userId}
+    </delete>
+
+</mapper>

@@ -37,7 +37,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = resolveToken(request);
 
-        if (token != null && jwtUtil.validateToken(token)) {
+        // 액세스 토큰만 인증으로 인정한다. 리프레시 토큰을 Authorization 헤더로 보내도 통과시키지 않는다.
+        if (token != null && jwtUtil.validateToken(token) && jwtUtil.isAccessToken(token)) {
             String email = jwtUtil.getEmail(token);
             String role = jwtUtil.getRole(token);
 

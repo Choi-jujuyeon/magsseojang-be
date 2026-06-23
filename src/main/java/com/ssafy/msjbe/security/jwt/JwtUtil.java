@@ -1,6 +1,7 @@
 package com.ssafy.msjbe.security.jwt;
 
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -23,31 +24,74 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
+    /** 토큰 용도 구분 클레임. 리프레시 토큰을 액세스 토큰으로 오용하는 것을 막는다. */
+    private static final String CLAIM_TYPE = "type";
+    private static final String TYPE_ACCESS = "access";
+    private static final String TYPE_REFRESH = "refresh";
+
     private final SecretKey secretKey;
-    private final long validitySeconds;
+    private final long accessValiditySeconds;
+    private final long refreshValiditySeconds;
 
     public JwtUtil(
             @Value("${jwt.secret}") String secret,
-            @Value("${jwt.access-token-validity-seconds}") long validitySeconds) {
+            @Value("${jwt.access-token-validity-seconds}") long accessValiditySeconds,
+            @Value("${jwt.refresh-token-validity-seconds}") long refreshValiditySeconds) {
         // Base64로 인코딩된 시크릿을 디코딩해 HMAC-SHA 키로 만든다.
         // 키는 256bit(32byte) 이상이어야 HS256 서명이 가능하다.
         byte[] keyBytes = Decoders.BASE64.decode(secret);
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
-        this.validitySeconds = validitySeconds;
+        this.accessValiditySeconds = accessValiditySeconds;
+        this.refreshValiditySeconds = refreshValiditySeconds;
     }
 
-    /** 로그인 성공 시 호출. email과 role을 담은 서명된 토큰 문자열을 만든다. */
-    public String createToken(String email, String role) {
+    /** 액세스 토큰. email과 role을 담아 짧은 유효시간으로 발급한다(매 API 요청에 사용). */
+    public String createAccessToken(String email, String role) {
         Date now = new Date();
-        Date expiry = new Date(now.getTime() + validitySeconds * 1000);
+        Date expiry = new Date(now.getTime() + accessValiditySeconds * 1000);
 
         return Jwts.builder()
-                .subject(email)          // sub 클레임
-                .claim("role", role)     // 커스텀 클레임
-                .issuedAt(now)           // iat
-                .expiration(expiry)      // exp (만료 시각)
-                .signWith(secretKey)     // 서명 (키 길이에 맞는 알고리즘 자동 선택)
+                .subject(email)              // sub 클레임
+                .claim("role", role)         // 커스텀 클레임
+                .claim(CLAIM_TYPE, TYPE_ACCESS)
+                .issuedAt(now)               // iat
+                .expiration(expiry)          // exp (만료 시각)
+                .signWith(secretKey)         // 서명 (키 길이에 맞는 알고리즘 자동 선택)
                 .compact();
+    }
+
+    /**
+     * 리프레시 토큰. 긴 유효시간으로 발급하며 email만 담는다(role은 재발급 시 DB에서 다시 읽는다).
+     * jti(고유 id)를 넣어 같은 초에 발급해도 토큰 문자열이 항상 달라지게 한다(DB UNIQUE 충돌 방지).
+     */
+    public String createRefreshToken(String email) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + refreshValiditySeconds * 1000);
+
+        return Jwts.builder()
+                .subject(email)
+                .id(UUID.randomUUID().toString())   // jti
+                .claim(CLAIM_TYPE, TYPE_REFRESH)
+                .issuedAt(now)
+                .expiration(expiry)
+                .signWith(secretKey)
+                .compact();
+    }
+
+    /** 리프레시 토큰 유효시간(초). DB에 저장할 만료 시각 계산에 사용. */
+    public long getRefreshTokenValiditySeconds() {
+        return refreshValiditySeconds;
+    }
+
+    /** 액세스 토큰인가? (type 클레임이 없거나 access면 true → 구버전 토큰 호환) */
+    public boolean isAccessToken(String token) {
+        String type = parseClaims(token).get(CLAIM_TYPE, String.class);
+        return type == null || TYPE_ACCESS.equals(type);
+    }
+
+    /** 리프레시 토큰인가? (재발급/로그아웃에서 액세스 토큰이 잘못 들어오는 것을 막는다) */
+    public boolean isRefreshToken(String token) {
+        return TYPE_REFRESH.equals(parseClaims(token).get(CLAIM_TYPE, String.class));
     }
 
     /** 서명/만료/형식을 모두 검증. 유효하면 true, 어떤 이유로든 실패하면 false. */
