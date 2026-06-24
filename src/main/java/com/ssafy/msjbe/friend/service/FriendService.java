@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.ssafy.msjbe.flow.mapper.FlowMapper;
 import com.ssafy.msjbe.friend.domain.Friendship;
 import com.ssafy.msjbe.friend.dto.FriendResponse;
 import com.ssafy.msjbe.friend.dto.ReceivedRequestResponse;
@@ -30,6 +31,7 @@ public class FriendService {
 
     private final FriendshipMapper friendshipMapper;
     private final UserMapper userMapper;
+    private final FlowMapper flowMapper;
 
     /**
      * 친구 요청 생성(요청 → 수락 방식).
@@ -85,19 +87,28 @@ public class FriendService {
         friendshipMapper.updateStatus(request.getId(), "REJECTED", null);
     }
 
-    /** 친구 목록(각 친구의 활동 여부 포함). pendingReport 는 Report 도메인 대기로 현재 null. */
+    /**
+     * 친구 목록(각 친구의 활동 여부 포함).
+     * pendingReport 는 "부적 아이콘 노출 조건": 그 친구가 오늘 새로쓰기를 완성했고,
+     * 내가 아직 그 리포트로 부적을 보내지 않았을 때만 채운다(없으면 null → 아이콘 숨김).
+     */
     public List<FriendResponse> getFriends(Long meId) {
         LocalDateTime now = LocalDateTime.now();
         return friendshipMapper.findFriends(meId).stream()
-                .map(friend -> new FriendResponse(
-                        friend.getId(),
-                        friend.getNickname(),
-                        friend.getStatusMessage(),
-                        friend.getThemeColor(),
-                        friend.getAccentColor(),
-                        isActive(friend.getLastActiveAt(), now),
-                        null // pendingReport: Report 도메인 연동 시 채운다
-                ))
+                .map(friend -> {
+                    Long pendingRecordId = flowMapper.findTodayPendingReportId(friend.getId(), meId);
+                    return new FriendResponse(
+                            friend.getId(),
+                            friend.getNickname(),
+                            friend.getStatusMessage(),
+                            friend.getThemeColor(),
+                            friend.getAccentColor(),
+                            isActive(friend.getLastActiveAt(), now),
+                            pendingRecordId == null
+                                    ? null
+                                    : new FriendResponse.PendingReport(pendingRecordId)
+                    );
+                })
                 .toList();
     }
 

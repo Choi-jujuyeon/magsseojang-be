@@ -9,19 +9,20 @@
          <arg> 들의 순서는 TalismanResponse 의 생성자 파라미터 순서와 일치해야 한다. -->
     <resultMap id="talismanResponse" type="com.ssafy.msjbe.talisman.dto.TalismanResponse">
         <constructor>
-            <idArg column="id"            javaType="java.lang.Long"/>
-            <arg   column="from_nickname" javaType="java.lang.String"/>
-            <arg   column="message"       javaType="java.lang.String"/>
-            <arg   column="theme_color"   javaType="java.lang.String"/>
-            <arg   column="created_at"    javaType="java.time.LocalDateTime"/>
-            <arg   column="is_read"       javaType="_boolean"/>
+            <idArg column="id"               javaType="java.lang.Long"/>
+            <arg   column="from_nickname"    javaType="java.lang.String"/>
+            <arg   column="message"          javaType="java.lang.String"/>
+            <arg   column="emotion_category" javaType="java.lang.String"/>
+            <arg   column="theme_color"      javaType="java.lang.String"/>
+            <arg   column="created_at"       javaType="java.time.LocalDateTime"/>
+            <arg   column="is_read"          javaType="_boolean"/>
         </constructor>
     </resultMap>
 
     <insert id="insert" parameterType="com.ssafy.msjbe.talisman.domain.Talisman"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO talismans (sender_id, receiver_id, record_id, message, theme_color, is_read)
-        VALUES (#{senderId}, #{receiverId}, #{recordId}, #{message}, #{themeColor}, 0)
+        INSERT INTO talismans (sender_id, receiver_id, record_id, message, emotion_category, theme_color, is_read)
+        VALUES (#{senderId}, #{receiverId}, #{recordId}, #{message}, #{emotionCategory}, #{themeColor}, 0)
     </insert>
 
     <select id="countBySenderAndRecord" resultType="int">
@@ -31,12 +32,13 @@
     </select>
 
     <select id="findReceived" parameterType="long" resultMap="talismanResponse">
-        SELECT t.id          AS id,
-               su.nickname   AS from_nickname,
-               t.message     AS message,
-               t.theme_color AS theme_color,
-               t.created_at  AS created_at,
-               t.is_read     AS is_read
+        SELECT t.id               AS id,
+               su.nickname        AS from_nickname,
+               t.message          AS message,
+               t.emotion_category AS emotion_category,
+               t.theme_color      AS theme_color,
+               t.created_at       AS created_at,
+               t.is_read          AS is_read
         FROM talismans t
         JOIN users su ON su.id = t.sender_id
         WHERE t.receiver_id = #{meId}
@@ -44,12 +46,13 @@
     </select>
 
     <select id="findUnread" parameterType="long" resultMap="talismanResponse">
-        SELECT t.id          AS id,
-               su.nickname   AS from_nickname,
-               t.message     AS message,
-               t.theme_color AS theme_color,
-               t.created_at  AS created_at,
-               t.is_read     AS is_read
+        SELECT t.id               AS id,
+               su.nickname        AS from_nickname,
+               t.message          AS message,
+               t.emotion_category AS emotion_category,
+               t.theme_color      AS theme_color,
+               t.created_at       AS created_at,
+               t.is_read          AS is_read
         FROM talismans t
         JOIN users su ON su.id = t.sender_id
         WHERE t.receiver_id = #{meId} AND t.is_read = 0
@@ -64,13 +67,22 @@
 
     <select id="findById" parameterType="long"
             resultType="com.ssafy.msjbe.talisman.domain.Talisman">
-        SELECT id, sender_id, receiver_id, record_id, message, theme_color, is_read, created_at
+        SELECT id, sender_id, receiver_id, record_id, message, emotion_category, theme_color, is_read, created_at
         FROM talismans
         WHERE id = #{id}
     </select>
 
     <update id="markAsRead" parameterType="long">
         UPDATE talismans SET is_read = 1 WHERE id = #{id}
+    </update>
+
+    <!-- 부적북은 하루 1칸이므로, 그 날 받은 부적을 한꺼번에 읽음 처리한다. -->
+    <update id="markReceivedDayAsRead">
+        UPDATE talismans
+        SET is_read = 1
+        WHERE receiver_id = #{meId}
+          AND DATE(created_at) = #{date}
+          AND is_read = 0
     </update>
 
 </mapper>

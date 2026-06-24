@@ -1,5 +1,6 @@
 package com.ssafy.msjbe.talisman.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -32,4 +33,7 @@ public interface TalismanMapper {
 
     /** 읽음 처리. */
     void markAsRead(Long id);
+
+    /** 내가 그 날 받은 부적을 모두 읽음 처리(부적북은 하루 1칸이라 날짜 단위로 읽음). */
+    int markReceivedDayAsRead(@Param("meId") Long meId, @Param("date") LocalDate date);
 }

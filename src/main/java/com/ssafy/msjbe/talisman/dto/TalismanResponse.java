@@ -9,9 +9,10 @@ import java.time.LocalDateTime;
  */
 public record TalismanResponse(
         Long id,
-        String fromNickname,   // 보낸 사람 닉네임
-        String message,        // 현재 범위 밖이라 보통 null
-        String themeColor,     // 발송 시점 sender 테마색
+        String fromNickname,     // 보낸 사람 닉네임
+        String message,          // AI 응원 한 줄(lucky_message 스냅샷)
+        String emotionCategory,  // 받는 사람 대표 감정(부적 용지 결정용)
+        String themeColor,       // 발송 시점 sender 테마색
         LocalDateTime createdAt,
         boolean isRead
 ) {
