@@ -128,5 +128,22 @@
         </where>
     </select>
 
+    <!-- 부적 아이콘 노출용: 친구(userId)가 오늘 완성한 리포트 중,
+         내가(senderId) 아직 부적을 안 보낸 가장 최근 1건의 id. -->
+    <select id="findTodayPendingReportId" resultType="java.lang.Long">
+        SELECT f.id
+        FROM flows f
+        WHERE f.user_id = #{userId}
+          AND f.session_complete = 1
+          AND DATE(f.created_at) = CURDATE()
+          AND NOT EXISTS (
+              SELECT 1
+              FROM talismans t
+              WHERE t.record_id = f.id
+                AND t.sender_id = #{senderId}
+          )
+        ORDER BY f.created_at DESC
+        LIMIT 1
+    </select>
 
 </mapper>

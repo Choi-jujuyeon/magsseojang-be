@@ -42,24 +42,29 @@ CREATE TABLE IF NOT EXISTS friendships (
     CONSTRAINT fk_friendship_addressee FOREIGN KEY (addressee_id) REFERENCES users (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- 부적(응원). 친구가 리포트를 완성하면 보내는 한 번의 응원.
--- ⚠️ 응원 문구(message) 생성은 Report 도메인(AI) 담당이라 이번 범위 밖.
---    여기서는 record_id 를 "중복 발송 방지 키"로만 사용하고 message 는 비워 둔다.
+-- 부적(응원). 친구가 "당일" 새로쓰기로 리포트를 완성하면 보내는 한 번의 응원.
+-- message    : 받는 사람의 리포트에서 AI가 만든 응원 한 줄(lucky_message)을 발송 시점에 스냅샷.
+--              ⚠️ 핵심 트리거 원문은 절대 담지 않는다(받는 사람만 자기 리포트에서 확인).
+-- emotion_category : 받는 사람의 대표 감정 스냅샷. 부적 "용지 종류"를 이 값으로 고른다.
 CREATE TABLE IF NOT EXISTS talismans (
     id          BIGINT       NOT NULL AUTO_INCREMENT,
     sender_id   BIGINT       NOT NULL,             -- 보낸 사람(= 나)
     receiver_id BIGINT       NOT NULL,             -- 받는 사람(= 친구)
     record_id   BIGINT       NOT NULL,             -- 받는 사람의 완성된 리포트 id (중복 방지 키)
-    message     VARCHAR(500) NULL,                 -- 자동 생성 응원 문구(현재 범위 밖이라 NULL)
+    message     VARCHAR(500) NULL,                 -- 발송 시점 lucky_message 스냅샷(AI 응원 한 줄)
+    emotion_category VARCHAR(30) NULL,             -- 발송 시점 받는 사람 대표 감정 스냅샷(부적 용지 결정용)
     theme_color VARCHAR(20)  NULL,                 -- 발송 시점 sender 테마색 스냅샷
     is_read     TINYINT(1)   NOT NULL DEFAULT 0,   -- 수령(읽음) 여부, 기본 false
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    -- 같은 리포트로 같은 사람이 두 번 보내지 못하게 막는다.
+    -- 같은 리포트로 같은 사람이 두 번 보내지 못하게 막는다(여러 친구는 각자 1번씩 보낼 수 있음).
     UNIQUE KEY uk_talisman_sender_record (sender_id, record_id),
     CONSTRAINT fk_talisman_sender FOREIGN KEY (sender_id) REFERENCES users (id),
     CONSTRAINT fk_talisman_receiver FOREIGN KEY (receiver_id) REFERENCES users (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- [기존 talismans 테이블 마이그레이션] (이미 테이블이 있던 경우에만 1회 수동 실행)
+-- ALTER TABLE talismans ADD COLUMN emotion_category VARCHAR(30) NULL AFTER message;
 
 -- 리프레시 토큰. 로그인 시 발급해 저장하고, /auth/refresh 에서 회전(rotation)하며,
 -- /auth/logout 또는 재사용 감지 시 행을 삭제해 서버에서 강제 무효화한다.
