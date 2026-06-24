@@ -18,6 +18,9 @@
         <result property="sessionComplete" column="session_complete"/>
         <result property="bookmarked" column="is_bookmarked"/>
         <result property="createdAt" column="created_at"/>
+        <result property="coreTrigger" column="core_trigger"/>
+        <result property="coreTriggerRatio" column="core_trigger_ratio"/>
+        <result property="luckyMessage" column="lucky_message"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
@@ -33,7 +36,10 @@
         relations_json,
         qa_json,
         session_complete,
-        is_bookmarked
+        is_bookmarked,
+        core_trigger,
+        core_trigger_ratio,
+        lucky_message
         )
         VALUES (
         #{userId},
@@ -46,7 +52,10 @@
         #{relationsJson},
         #{qaJson},
         #{sessionComplete},
-        #{bookmarked}
+        #{bookmarked},
+        #{coreTrigger},
+        #{coreTriggerRatio},
+        #{luckyMessage}
         )
     </insert>
 
@@ -54,7 +63,8 @@
         SELECT id, user_id, dump_text, title, summary,
         emotion_category, action_suggestion,
         segments_json, relations_json, qa_json,
-        session_complete, is_bookmarked, created_at
+        session_complete, is_bookmarked, created_at,
+        core_trigger, core_trigger_ratio, lucky_message
         FROM flows
         WHERE id = #{id}
     </select>
@@ -80,7 +90,8 @@
         SELECT id, user_id, dump_text, title, summary,
         emotion_category, action_suggestion,
         segments_json, relations_json, qa_json,
-        session_complete, is_bookmarked, created_at
+        session_complete, is_bookmarked, created_at,
+        core_trigger, core_trigger_ratio, lucky_message
         FROM flows
         <where>
             user_id = #{userId}
@@ -90,6 +101,9 @@
             </if>
             <if test="bookmarked != null">
                 AND is_bookmarked = #{bookmarked}
+            </if>
+            <if test="emotionCategory != null and emotionCategory != ''">
+                AND emotion_category = #{emotionCategory}
             </if>
         </where>
         ORDER BY created_at DESC
@@ -107,6 +121,9 @@
             </if>
             <if test="bookmarked != null">
                 AND is_bookmarked = #{bookmarked}
+            </if>
+            <if test="emotionCategory != null and emotionCategory != ''">
+                AND emotion_category = #{emotionCategory}
             </if>
         </where>
     </select>

@@ -21,10 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -67,6 +64,9 @@ public class FlowService {
                 .summary(request.getSummary())
                 .emotionCategory(request.getEmotionCategory())
                 .actionSuggestion(request.getActionSuggestion())
+                .coreTrigger(request.getCoreTrigger())
+                .coreTriggerRatio(request.getCoreTriggerRatio())
+                .luckyMessage(request.getLuckyMessage())
                 .segmentsJson(toJson(request.getSegments()))
                 .relationsJson(toJson(request.getRelations()))
                 .qaJson(toJson(request.getQaHistory()))
@@ -160,6 +160,9 @@ public class FlowService {
                 .summary(flow.getSummary())
                 .emotionCategory(flow.getEmotionCategory())
                 .actionSuggestion(flow.getActionSuggestion())
+                .coreTrigger(flow.getCoreTrigger())
+                .coreTriggerRatio(flow.getCoreTriggerRatio())
+                .luckyMessage(flow.getLuckyMessage())
                 .segments(parseJsonList(flow.getSegmentsJson(), new TypeReference<List<SegmentDto>>() {}))
                 .relations(parseJsonList(flow.getRelationsJson(), new TypeReference<List<RelationDto>>() {}))
                 .qaHistory(parseJsonList(flow.getQaJson(), new TypeReference<List<QADto>>() {}))
@@ -167,6 +170,75 @@ public class FlowService {
                 .bookmarked(flow.getBookmarked())
                 .createdAt(flow.getCreatedAt())
                 .build();
+    }
+    private record TriggerInfo(String text, Integer ratio) {}
+
+    private TriggerInfo calculateCoreTrigger(
+            List<SegmentDto> segments,
+            List<RelationDto> relations
+    ) {
+        if (segments == null || segments.isEmpty()) {
+            return new TriggerInfo(null, 0);
+        }
+
+        if (relations == null || relations.isEmpty()) {
+            return new TriggerInfo(segments.get(0).getContent(), 0);
+        }
+
+        Map<String, Long> outgoingCounts = relations.stream()
+                .filter(relation -> relation.getFrom() != null)
+                .collect(Collectors.groupingBy(
+                        RelationDto::getFrom,
+                        Collectors.counting()
+                ));
+
+        String triggerId = outgoingCounts.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+
+        SegmentDto triggerSegment = segments.stream()
+                .filter(segment -> Objects.equals(segment.getId(), triggerId))
+                .findFirst()
+                .orElse(segments.get(0));
+
+        long count = outgoingCounts.getOrDefault(triggerSegment.getId(), 0L);
+        int ratio = Math.round((float) count / relations.size() * 100);
+
+        return new TriggerInfo(triggerSegment.getContent(), ratio);
+    }
+
+    private String generateLuckyMessage(String emotionCategory, String coreTrigger) {
+        if (coreTrigger == null || coreTrigger.isBlank()) {
+            return "오늘의 마음을 잘 들여다본 것만으로도 충분히 의미 있는 기록이에요.";
+        }
+
+        String prompt = """
+        당신은 사용자의 감정 기록을 바탕으로 짧은 행운 메시지를 만드는 AI입니다.
+
+        조건:
+        - 한국어로 작성하세요.
+        - 1~2문장만 작성하세요.
+        - 과장된 위로를 하지 마세요.
+        - 사용자를 평가하거나 훈계하지 마세요.
+        - 감정과 핵심 트리거를 자연스럽게 반영하세요.
+        - 상담/진단처럼 말하지 마세요.
+        - 부적에 들어갈 짧고 따뜻한 응원 문장으로 작성하세요.
+
+        emotionCategory: %s
+        coreTrigger: %s
+        """.formatted(emotionCategory, coreTrigger);
+
+        String response = chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content();
+
+        return normalizeShortText(
+                response,
+                "오늘의 마음을 알아차린 것만으로도 충분히 잘하고 있어요.",
+                180
+        );
     }
 
     @Transactional
@@ -226,10 +298,11 @@ public class FlowService {
     public FlowListResponse getList(
             String email,
             String keyword,
+            String emotionCategory,
             Boolean bookmarked,
             int page,
             int size
-    ) {
+    ){
         User user = userMapper.findByEmail(email);
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.");
@@ -240,6 +313,7 @@ public class FlowService {
         FlowListCondition condition = FlowListCondition.builder()
                 .userId(user.getId())
                 .keyword(keyword)
+                .emotionCategory(normalizeEmotionCategory(emotionCategory))
                 .bookmarked(bookmarked)
                 .offset(offset)
                 .size(size)
@@ -261,6 +335,9 @@ public class FlowService {
                             .summary(flow.getSummary())
                             .emotionCategory(flow.getEmotionCategory())
                             .actionSuggestion(flow.getActionSuggestion())
+                            .coreTrigger(flow.getCoreTrigger())
+                            .coreTriggerRatio(flow.getCoreTriggerRatio())
+                            .luckyMessage(flow.getLuckyMessage())
                             .bookmarked(flow.getBookmarked())
                             .createdAt(flow.getCreatedAt())
                             .dominantType(getDominantType(segments))
@@ -333,6 +410,12 @@ public class FlowService {
                 structure.getEmotionCategory()
         );
 
+        TriggerInfo triggerInfo = calculateCoreTrigger(segments, relations);
+
+        String luckyMessage = generateLuckyMessage(
+                emotionCategory,
+                triggerInfo.text()
+        );
         /*
          * segment가 없으면 질문을 만들 수 없으므로 종료한다.
          */
@@ -342,6 +425,9 @@ public class FlowService {
                     .summary(summary)
                     .actionSuggestion(actionSuggestion)
                     .emotionCategory(emotionCategory)
+                    .coreTrigger(triggerInfo.text())
+                    .coreTriggerRatio(triggerInfo.ratio())
+                    .luckyMessage(luckyMessage)
                     .segments(segments)
                     .relations(relations)
                     .question(null)
@@ -386,6 +472,9 @@ public class FlowService {
                 .summary(summary)
                 .actionSuggestion(actionSuggestion)
                 .emotionCategory(emotionCategory)
+                .coreTrigger(triggerInfo.text())
+                .coreTriggerRatio(triggerInfo.ratio())
+                .luckyMessage(luckyMessage)
                 .segments(segments)
                 .relations(relations)
                 .question(question)

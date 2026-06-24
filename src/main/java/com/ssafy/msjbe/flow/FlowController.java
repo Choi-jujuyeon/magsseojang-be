@@ -87,14 +87,16 @@ public class FlowController {
     @GetMapping
     public ResponseEntity<FlowListResponse> getList(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String emotionCategory,
             @RequestParam(required = false) Boolean bookmarked,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            Authentication authentication) {
-
+            Authentication authentication
+    ) {
         FlowListResponse resp = flowService.getList(
                 authentication.getName(),
                 keyword,
+                emotionCategory,
                 bookmarked,
                 page,
                 size

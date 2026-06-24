@@ -21,8 +21,13 @@ public class FlowAnalyzeResponse {
     private String actionSuggestion;
     private String emotionCategory;
 
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
+
     private List<SegmentDto> segments;
     private List<RelationDto> relations;
     private QuestionDto question;
     private boolean sessionComplete;
+
 }

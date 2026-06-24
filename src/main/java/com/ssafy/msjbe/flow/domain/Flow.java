@@ -21,6 +21,10 @@ public class Flow {
     private String emotionCategory;
     private String actionSuggestion;
 
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
+
     private String segmentsJson;
     private String relationsJson;
     private String qaJson;

@@ -20,5 +20,8 @@ public class FlowSaveRequest {
     private List<RelationDto> relations;
     private List<QADto> qaHistory;
     private boolean sessionComplete;
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
 
 }

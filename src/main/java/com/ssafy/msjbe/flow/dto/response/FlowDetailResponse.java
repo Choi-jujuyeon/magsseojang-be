@@ -28,4 +28,7 @@ public class FlowDetailResponse {
     private boolean sessionComplete;
     private Boolean bookmarked;
     private LocalDateTime createdAt;
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
 }

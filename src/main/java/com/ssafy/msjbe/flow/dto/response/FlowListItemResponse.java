@@ -20,4 +20,7 @@ public class FlowListItemResponse {
     private Boolean bookmarked;
     private LocalDateTime createdAt;
     private String dominantType;
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
 }

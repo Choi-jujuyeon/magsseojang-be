@@ -112,6 +112,10 @@ CREATE TABLE IF NOT EXISTS flows (
      is_bookmarked     TINYINT(1)   NOT NULL DEFAULT 0,
      created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
+     core_trigger TEXT NULL,
+     core_trigger_ratio INT NULL,
+     lucky_message TEXT NULL,
+
      PRIMARY KEY (id),
      CONSTRAINT fk_flows_user FOREIGN KEY (user_id) REFERENCES users(id)
          ON DELETE CASCADE
