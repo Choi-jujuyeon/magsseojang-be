@@ -15,6 +15,12 @@ public class FlowListItemResponse {
     private Long id;
     private String title;
     private String summary;
+    private String emotionCategory;
+    private String actionSuggestion;
     private Boolean bookmarked;
     private LocalDateTime createdAt;
+    private String dominantType;
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
 }

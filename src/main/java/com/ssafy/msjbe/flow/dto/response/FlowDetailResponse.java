@@ -16,15 +16,19 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FlowDetailResponse {
-
     private Long id;
     private String dumpText;
     private String title;
     private String summary;
+    private String emotionCategory;
+    private String actionSuggestion;
     private List<SegmentDto> segments;
     private List<RelationDto> relations;
     private List<QADto> qaHistory;
     private boolean sessionComplete;
     private Boolean bookmarked;
     private LocalDateTime createdAt;
+    private String coreTrigger;
+    private Integer coreTriggerRatio;
+    private String luckyMessage;
 }

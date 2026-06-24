@@ -16,4 +16,5 @@ public class FlowListCondition {
     private Boolean bookmarked;
     private int offset;
     private int size;
+    private String emotionCategory;
 }

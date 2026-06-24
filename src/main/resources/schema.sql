@@ -90,19 +90,39 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 -- =====================================================================
 
 
+-- 감정 흐름 분석 / 기록 저장 테이블
+-- title, summary는 카드/리포트 표시용 메타데이터
+-- emotion_category는 6대 감정 분류: anger | disgust | fear | joy | sadness | surprise
+-- action_suggestion은 AI가 제안하는 "기억할 것" / 작은 행동 추천 문장
 CREATE TABLE IF NOT EXISTS flows (
-     id               BIGINT       NOT NULL AUTO_INCREMENT,
-     user_id          BIGINT       NOT NULL,
-     dump_text        TEXT         NOT NULL,
-     title            VARCHAR(100) NULL,
-    summary          TEXT         NULL,
-    segments_json    JSON         NOT NULL,
-    relations_json   JSON         NOT NULL,
-    qa_json          JSON         NOT NULL,
-    session_complete TINYINT(1)   NOT NULL DEFAULT 1,
-    is_bookmarked    TINYINT(1)   NOT NULL DEFAULT 0,
-    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    CONSTRAINT fk_flows_user FOREIGN KEY (user_id) REFERENCES users(id)
-    ON DELETE CASCADE
-    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+     id BIGINT NOT NULL AUTO_INCREMENT,
+     user_id BIGINT NOT NULL,
+     dump_text TEXT NOT NULL,
+
+     title             VARCHAR(100) NULL,
+     summary           TEXT         NULL,
+     emotion_category  VARCHAR(30)  NULL,
+     action_suggestion TEXT         NULL,
+
+     segments_json     JSON         NOT NULL,
+     relations_json    JSON         NOT NULL,
+     qa_json           JSON         NOT NULL,
+
+     session_complete  TINYINT(1)   NOT NULL DEFAULT 1,
+     is_bookmarked     TINYINT(1)   NOT NULL DEFAULT 0,
+     created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+     core_trigger TEXT NULL,
+     core_trigger_ratio INT NULL,
+     lucky_message TEXT NULL,
+
+     PRIMARY KEY (id),
+     CONSTRAINT fk_flows_user FOREIGN KEY (user_id) REFERENCES users(id)
+         ON DELETE CASCADE
+
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- ALTER TABLE flows
+-- ADD COLUMN emotion_category VARCHAR(30) NULL AFTER summary,
+-- ADD COLUMN action_suggestion TEXT NULL AFTER emotion_category;
+-- =====================================================================

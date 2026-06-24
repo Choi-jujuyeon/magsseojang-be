@@ -14,6 +14,12 @@ import java.util.List;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class FlowStructureResponse {
+
+    private String title;
+    private String summary;
+    private String actionSuggestion;
+    private String emotionCategory;
+
     private List<SegmentDto> segments;
     private List<RelationDto> relations;
 }
