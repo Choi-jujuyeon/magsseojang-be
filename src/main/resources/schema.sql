@@ -120,6 +120,7 @@ CREATE TABLE IF NOT EXISTS flows (
      core_trigger TEXT NULL,
      core_trigger_ratio INT NULL,
      lucky_message TEXT NULL,
+     one_line VARCHAR(200) NULL,
 
      PRIMARY KEY (id),
      CONSTRAINT fk_flows_user FOREIGN KEY (user_id) REFERENCES users(id)

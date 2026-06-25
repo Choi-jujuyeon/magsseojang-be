@@ -21,6 +21,7 @@
         <result property="coreTrigger" column="core_trigger"/>
         <result property="coreTriggerRatio" column="core_trigger_ratio"/>
         <result property="luckyMessage" column="lucky_message"/>
+        <result property="oneLine" column="one_line"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.ssafy.msjbe.flow.domain.Flow"
@@ -81,6 +82,9 @@
             </if>
             <if test="bookmarked != null">
                 is_bookmarked = #{bookmarked},
+            </if>
+            <if test="oneLine != null">
+                one_line = #{oneLine},
             </if>
         </set>
         WHERE id = #{id}

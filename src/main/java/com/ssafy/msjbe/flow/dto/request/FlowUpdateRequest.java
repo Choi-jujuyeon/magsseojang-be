@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class FlowUpdateRequest {
     private String title;
     private Boolean bookmarked;
+    private String oneLine;
 }

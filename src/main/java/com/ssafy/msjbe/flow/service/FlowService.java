@@ -376,6 +376,7 @@ public class FlowService {
                 .id(flowId)
                 .title(request.getTitle())
                 .bookmarked(request.getBookmarked())
+                .oneLine(request.getOneLine())
                 .build();
 
         flowMapper.update(updateTarget);

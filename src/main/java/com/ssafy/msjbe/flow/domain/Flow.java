@@ -24,6 +24,7 @@ public class Flow {
     private String coreTrigger;
     private Integer coreTriggerRatio;
     private String luckyMessage;
+    private String oneLine;
 
     private String segmentsJson;
     private String relationsJson;
