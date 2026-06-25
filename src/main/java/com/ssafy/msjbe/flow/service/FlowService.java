@@ -530,6 +530,7 @@ public class FlowService {
                     .relations(relations)
                     .question(null)
                     .sessionComplete(true)
+                    .totalQuestions(MAX_QUESTION_ROUNDS)
                     .build();
         }
 
@@ -537,7 +538,8 @@ public class FlowService {
         QuestionDraft draft = generateQuestionDraft(
                 dumpText,
                 segments,
-                List.of()
+                List.of(),
+                0
         );
 
         Map<String, String> sourceMap = createSourceMap(
@@ -577,6 +579,7 @@ public class FlowService {
                 .relations(relations)
                 .question(question)
                 .sessionComplete(sessionComplete)
+                .totalQuestions(MAX_QUESTION_ROUNDS)
                 .build();
     }
 
@@ -629,12 +632,9 @@ public class FlowService {
         QuestionDraft draft = generateQuestionDraft(
                 req.getDumpText().trim(),
                 segments,
-                previousQA
+                previousQA,
+                completedRounds
         );
-
-        if (isRepeatedQuestion(draft == null ? null : draft.getText(), previousQA)) {
-            return createCompletedQuestionResponse();
-        }
 
         Map<String, String> sourceMap = createSourceMap(
                 segments,
@@ -646,7 +646,7 @@ public class FlowService {
                 sourceMap
         );
 
-        if (isQuestionComplete(draft, answerOptions)) {
+        if (draft == null || draft.getText() == null || draft.getText().isBlank()) {
             return createCompletedQuestionResponse();
         }
 
@@ -685,7 +685,8 @@ public class FlowService {
     private QuestionDraft generateQuestionDraft(
             String dumpText,
             List<SegmentDto> segments,
-            List<QADto> previousQA
+            List<QADto> previousQA,
+            int completedRounds
     ) {
         String sources = buildSources(
                 segments,
@@ -697,7 +698,8 @@ public class FlowService {
         String prompt = buildQuestionDraftPrompt(
                 dumpText,
                 sources,
-                qaHistory
+                qaHistory,
+                completedRounds
         );
 
         return callAndParse(
@@ -1468,7 +1470,8 @@ public class FlowService {
     private String buildQuestionDraftPrompt(
             String dumpText,
             String sources,
-            String qaHistory
+            String qaHistory,
+            int completedRounds
     ) {
         return """
         당신은 사용자가 자신의 생각을 구체적으로 확인할 수 있도록
@@ -1484,7 +1487,9 @@ public class FlowService {
         0. 반환 형식
         ==================================================
 
-        [질문 생성 형식]
+        [반환 형식]
+
+        반드시 아래 형식으로만 반환하세요. sessionComplete 필드는 포함하지 마세요.
 
         {
           "text": "질문",
@@ -1494,22 +1499,16 @@ public class FlowService {
             "선택지 3",
             "선택지 4"
           ],
-          "optionSourceIds": ["n1", "n2"],
-          "sessionComplete": false
-        }
-
-        [종료 형식]
-
-        {
-          "text": null,
-          "answerOptions": [],
-          "optionSourceIds": [],
-          "sessionComplete": true
+          "optionSourceIds": ["n1", "n2"]
         }
 
         ==================================================
         1. 입력 데이터
         ==================================================
+
+        [진행 상태]
+        완료된 질문 수: %d / 목표 질문 수: %d
+        반드시 %d번 질문을 모두 완료해야 합니다. 완료되지 않았다면 sessionComplete=true를 반환하지 마세요.
 
         [원본 Dump]
         %s
@@ -1670,17 +1669,22 @@ public class FlowService {
         8. 종료 조건
         ==================================================
 
-        다음 중 하나에 해당하면 sessionComplete=true를 반환하세요.
+        sessionComplete=true는 완료된 질문 수가 목표 질문 수에 도달했을 때만 반환하세요.
+        그 전에는 아래 상황이 생겨도 종료하지 말고 더 깊은 질문으로 이어가세요.
 
-        - 의미 있는 선택지 4개를 만들 수 없습니다.
-        - 새로운 탐색 대상이 없습니다.
-        - 이전 질문과 의미상 다른 질문을 만들 수 없습니다.
-        - 질문을 만들려면 원문에 없는 내용을 추측해야 합니다.
-        - 핵심 사실, 해석, 감정, 걱정, 행동 의도가 충분히 확인됐습니다.
-        - 원문이 단순한 활동 기록이며 추가 탐색 필요성이 없습니다.
+        [표면 탐색이 끝난 경우 → 깊이 탐색으로 전환]
 
-        종료는 실패가 아닙니다.
-        질문 개수를 채우기 위해 억지로 질문하지 마세요.
+        핵심 사실, 해석, 감정, 걱정, 행동 의도를 한 번씩 확인했다면
+        다음 축으로 더 깊이 파고드세요.
+
+        - 사용자가 답한 내용에서 아직 탐색하지 않은 세부 맥락
+        - 가장 강하게 언급된 감정이나 걱정의 구체적인 이유
+        - 사용자가 선택한 답변이 왜 그렇게 느껴지는지
+        - 행동 의도가 있다면 그것을 막는 구체적인 장애물
+        - 반복해서 등장하는 생각의 근원
+
+        억지로 새로운 주제를 만들지 말고,
+        이미 나온 내용을 한 단계 더 구체화하는 방식으로 질문을 이어가세요.
 
         ==================================================
         9. 최종 검증
@@ -1702,8 +1706,12 @@ public class FlowService {
         - worry segment가 있다고 해서 segment type을 emotion으로 잘못 바꾸지 않았는가?
         - 미래 부정 가능성이 중심이면 emotionCategory를 fear로 분류했는가?
         
-        하나라도 충족하지 못하면 sessionComplete=true를 반환하세요.
+        위 조건은 질문 품질 확인용입니다. 문제가 없으면 sessionComplete=false로 질문을 반환하세요.
+        sessionComplete=true는 섹션 8의 종료 조건에 해당할 때만 반환하세요.
         """.formatted(
+                completedRounds,
+                MAX_QUESTION_ROUNDS,
+                MAX_QUESTION_ROUNDS,
                 dumpText,
                 sources,
                 qaHistory
@@ -1832,10 +1840,6 @@ public class FlowService {
             List<String> answerOptions
     ) {
         if (draft == null) {
-            return true;
-        }
-
-        if (draft.isSessionComplete()) {
             return true;
         }
 

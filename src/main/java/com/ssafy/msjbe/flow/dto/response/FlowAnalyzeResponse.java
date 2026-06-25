@@ -29,5 +29,6 @@ public class FlowAnalyzeResponse {
     private List<RelationDto> relations;
     private QuestionDto question;
     private boolean sessionComplete;
+    private Integer totalQuestions;
 
 }

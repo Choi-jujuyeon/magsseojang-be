@@ -18,6 +18,4 @@ public class QuestionDraft {
     private List<String> optionSourceIds;
 
     private List<String> answerOptions;
-
-    private boolean sessionComplete;
 }
