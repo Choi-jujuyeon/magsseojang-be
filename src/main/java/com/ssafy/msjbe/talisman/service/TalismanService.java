@@ -3,8 +3,10 @@ package com.ssafy.msjbe.talisman.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -119,10 +121,16 @@ public class TalismanService {
             List<TalismanResponse> items = entry.getValue();
             TalismanResponse latest = items.get(0); // 그 날 가장 최근 발송
 
-            int senderCount = (int) items.stream()
-                    .map(TalismanResponse::fromNickname)
-                    .distinct()
-                    .count();
+            // 닉네임 기준 중복 제거 후 보낸 사람 목록 생성(최신순 유지)
+            Set<String> seen = new LinkedHashSet<>();
+            List<ReceivedTalismanGroupResponse.SenderInfo> senders = new ArrayList<>();
+            for (TalismanResponse t : items) {
+                if (seen.add(t.fromNickname())) {
+                    senders.add(new ReceivedTalismanGroupResponse.SenderInfo(t.fromNickname(), t.themeColor()));
+                }
+            }
+
+            int senderCount = senders.size();
 
             boolean allRead = items.stream().allMatch(TalismanResponse::isRead);
 
@@ -130,6 +138,7 @@ public class TalismanService {
                     entry.getKey(),
                     latest.fromNickname(),
                     senderCount,
+                    senders,
                     latest.message(),
                     latest.emotionCategory(),
                     latest.createdAt(),
