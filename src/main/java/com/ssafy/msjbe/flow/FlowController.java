@@ -83,6 +83,16 @@ public class FlowController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "추천 행동 생성", description = "AI가 기록을 분석해 작은 행동 추천 3개를 반환한다.")
+    @PostMapping("/{id}/recommend")
+    public ResponseEntity<RecommendationResponse> recommend(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        RecommendationResponse resp = flowService.getRecommendations(id, authentication.getName());
+        return ResponseEntity.ok(resp);
+    }
+
     @Operation(summary = "Flow 목록 조회", description = "키워드 검색, 북마크 필터, 페이지네이션을 지원한다.")
     @GetMapping
     public ResponseEntity<FlowListResponse> getList(
