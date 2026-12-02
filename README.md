@@ -391,7 +391,8 @@ test_dumps.sh         # 분석 회귀 확인용 Dump 12개
 
 | 이름 | 역할 |
 |---|---|
-| 최주연 | 기획 · Backend |
+| 최주연 | PM · Backend |
+| 최재성 | Frontend |
 
 ---
 
